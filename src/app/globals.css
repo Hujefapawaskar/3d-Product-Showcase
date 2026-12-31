@@ -1,0 +1,331 @@
+@import "tailwindcss";
+
+/* Wide screens part the big names around the can; tall ones set them above it.
+   The camera makes the same choice at the same shape (three/stage.js). */
+@custom-variant beside (@media (min-aspect-ratio: 11/10));
+@custom-variant stacked (@media not all and (min-aspect-ratio: 11/10));
+/* A phone on its side, or any window as low as that */
+@custom-variant squat (@media (max-height: 32rem) and (min-aspect-ratio: 11/10));
+/* A small phone held upright, with the bars of its browser taking their share */
+@custom-variant short (@media (max-height: 42rem) and (max-aspect-ratio: 109/100));
+/* The smallest phones */
+@custom-variant narrow (@media (max-width: 22rem));
+/* A pointer that can hover: the drawn scrollbar and cursor are for these only */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-cream: #fff6d9;
+  --color-leaf: #177b47;
+
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm), ui-monospace, monospace;
+
+  --text-headline: clamp(2.3rem, min(6.2vw, 11.5svh), 7rem);
+  --text-title: clamp(1.7rem, min(3.4vw, 6.4svh), 3.6rem);
+  --text-lead: clamp(1rem, min(1.32vw, 2.6svh), 1.45rem);
+  --text-label: 0.7rem;
+
+  --ease-pour: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-swift: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.7, 0.5, 1);
+
+  --spacing-gutter: clamp(1.1rem, 3vw, 3.4rem);
+
+  --animate-wheel: wheel 1.9s var(--ease-pour) infinite;
+  --animate-swipe: swipe 1.9s var(--ease-pour) infinite;
+  --animate-turn: turn 26s linear infinite;
+  --animate-drip: drip 4.4s var(--ease-pour) infinite;
+  --animate-fade: fade 0.6s var(--ease-pour) both;
+  --animate-rise: bubble 9s linear infinite;
+  --animate-bob: bob 2.6s var(--ease-pour) infinite alternate;
+  --animate-sprout: sprout 0.9s var(--ease-pop) both;
+}
+/* The juice of the moment. lib/dress.js writes these on the page */
+@theme inline {
+  --color-juice: var(--juice);
+  --color-top: var(--top);
+  --color-deep: var(--deep);
+  --color-dark: var(--dark);
+  --color-light: var(--light);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-fill: var(--fill);
+}
+
+@keyframes wheel {
+  from { transform: translateY(-1px); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(8px); opacity: 1; }
+  90%, to { transform: translateY(9px); opacity: 0; }
+}
+@keyframes swipe {
+  from { transform: translateY(8px); opacity: 0; }
+  20% { transform: translateY(6px); opacity: 1; }
+  70% { transform: translateY(-5px); opacity: 1; }
+  90%, to { transform: translateY(-7px); opacity: 0; }
+}
+@keyframes drift {
+  to { transform: translateX(-50%); }
+}
+@keyframes fade {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes ripple {
+  to { transform: translateX(-7.5rem); }
+}
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes drip {
+  from, 78%, to { transform: none; }
+  84% { transform: scale(1.25, 0.72); }
+  90% { transform: translateY(-0.32rem) scale(0.86, 1.18); }
+  95% { transform: scale(1.14, 0.86); }
+}
+@keyframes bubble {
+  50% { transform: translate(1.1rem, -58lvh); }
+  to { transform: translate(-0.4rem, -116lvh); }
+}
+@keyframes bob {
+  from { transform: translateY(-0.5rem) rotate(7deg); }
+  to { transform: translateY(0.5rem) rotate(10deg); }
+}
+@keyframes sprout {
+  from { transform: rotate(-120deg) scale(0.3); }
+}
+@keyframes roll {
+  to { transform: translateY(-100%); }
+}
+@keyframes emerge {
+  from { transform: translateY(110%); }
+}
+/* In lengths, not in shares of the letters: only such moves can be left to the graphics card */
+@keyframes rise {
+  from { transform: translateY(1.6em) scale(1.5, 0.35); }
+}
+
+@layer base {
+  :root {
+    /* --u is how many pixels one can-length takes on this screen, so that type and scene line up */
+    --u: 34lvh;
+    --juice: #ff9709;
+    --top: #ffbd25;
+    --deep: #f34a16;
+    --dark: #7d1d06;
+    --light: #ffe478;
+    --tint: #fff1cf;
+  }
+  :root, [data-tone="dark"] {
+    --ink: var(--dark);
+    --paper: var(--tint);
+    --fill: var(--top);
+  }
+  [data-tone="light"] {
+    --ink: var(--color-cream);
+    --paper: var(--dark);
+    --fill: var(--deep);
+  }
+
+  html {
+    color-scheme: light;
+    overflow-anchor: none; /* lib/scroll.js keeps one's place when the window changes */
+    background: var(--tint);
+    color: var(--dark);
+    font-family: var(--font-sans);
+    font-size: clamp(100%, 50% + 0.55vw, 130%); /* everything small grows a little on large screens */
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+  body {
+    overflow-x: clip;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  /* The tip of the drop is a real cursor image, so the system moves it (components/Cursor.jsx) */
+  @variant mouse {
+    html {
+      cursor: url("/cursor.svg") 12 12, auto;
+      scrollbar-width: none; /* the straw takes its place (components/Straw.jsx) */
+    }
+    html::-webkit-scrollbar {
+      display: none;
+    }
+    a, button:not(:disabled) {
+      cursor: url("/cursor.svg") 12 12, pointer;
+    }
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--dark);
+    color: var(--light);
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Small bright things fade from juice to juice. All else changes at once: it is dark on dark, and fading it
+     would have the browser style hundreds of elements afresh on every frame, just when the wheel turns */
+  .dress {
+    transition: background-color 0.6s var(--ease-pour);
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .loud {
+    font-weight: 900;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+  /* Juice in a button, as high as --level says (components/Brim.jsx) */
+  .brim {
+    translate: 0 calc((1 - var(--level, 0)) * (100% + 0.6rem));
+    transition: translate 0.7s var(--ease-glide);
+    svg {
+      animation: ripple 1.5s linear infinite paused;
+    }
+    [data-on] & svg {
+      animation-play-state: running;
+    }
+    .group:focus-visible & {
+      --level: 1 !important;
+    }
+    @media (hover: hover) {
+      .group:hover & {
+        --level: 1 !important;
+        svg {
+          animation-play-state: running;
+        }
+      }
+    }
+  }
+  /* A letter and its double below it: once it has rolled over it looks as before (components/Roll.jsx) */
+  .roll {
+    transition-delay: var(--late);
+    [data-on] & {
+      animation: roll 0.55s var(--ease-pour) var(--late);
+    }
+    .fresh & {
+      animation: emerge 0.5s var(--ease-pop) var(--late) backwards;
+    }
+  }
+  /* Letters come up out of a line that hides them. The room above keeps their overshoot in view */
+  .mask {
+    overflow: clip;
+    overflow-clip-margin: 0.06em;
+  }
+  /* A chapter whose time has not come (lib/gsap.js) */
+  .away {
+    visibility: hidden;
+    content-visibility: hidden;
+  }
+  /* What changes with every turn of the wheel springs up without a timeline: the browser moves it beside the scroll */
+  .rise {
+    transform-origin: 50% 100%;
+    animation: rise 0.65s var(--ease-pop) both;
+  }
+  .name {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+    .mask > * {
+      transform: translateY(1em) scale(1.3, 0.35);
+      transform-origin: 50% 100%;
+      transition: transform 0.3s cubic-bezier(0.5, 0, 0.9, 0.4) calc((6 - var(--off)) * 10ms); /* sinks from its ends */
+    }
+    &[data-shown] {
+      visibility: inherit;
+      transition-delay: 0s;
+      .mask > * {
+        transform: none;
+        transition: transform 0.85s var(--ease-pop) calc(var(--wait) + var(--off) * 56ms); /* rises from its middle */
+      }
+    }
+  }
+  /* On tall screens some words lie on the fruit itself. There they are cut out with an edge, like the name on the can */
+  .sticker {
+    @variant stacked {
+      --edge: 0.085em;
+      --slant: 0.06em;
+      color: var(--color-cream);
+      text-shadow:
+        var(--edge) 0 var(--dark), calc(var(--edge) * -1) 0 var(--dark), 0 var(--edge) var(--dark), 0 calc(var(--edge) * -1) var(--dark),
+        var(--slant) var(--slant) var(--dark), calc(var(--slant) * -1) var(--slant) var(--dark), var(--slant) calc(var(--slant) * -1) var(--dark), calc(var(--slant) * -1) calc(var(--slant) * -1) var(--dark),
+        0.05em 0.14em var(--dark), 0.09em 0.11em var(--dark);
+      .mask {
+        margin-inline: -0.12em;
+        padding: 0.12em 0.12em 0.18em;
+      }
+    }
+  }
+  /* A field of dots that thins out to one side, as on the cans */
+  .halftone {
+    background: radial-gradient(circle, currentColor 32%, transparent 36%) 0 0 / 0.8rem 0.8rem;
+    mask: linear-gradient(to top right, #000, transparent 62%);
+  }
+  /* A layer of the film: as tall as the screen gets, so a phone's address bar moves nothing */
+  .layer {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100lvh;
+    pointer-events: none;
+  }
+  .layer a, .layer button, .layer [data-live] {
+    pointer-events: auto;
+  }
+  /* The part of a layer that is always in view */
+  .safe {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100svh;
+  }
+  .cue[inert] * {
+    animation-play-state: paused !important; /* or the class that starts them wins */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important; /* even a short one makes GSAP misread where to animate to */
+  }
+}
+
+@layer components {
+  /* Type as large as it goes. The names of the juices are measured to fit (lib/type.js) */
+  .giant {
+    font-weight: 900;
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
